@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Icon set custom XLOOP PANEL.
+ * Custom Open Panel icon set.
  *
  * Aturan desain (biar konsisten dengan brand mark):
  * - Kanvas 24×24, area gambar 3–21 (padding 3).

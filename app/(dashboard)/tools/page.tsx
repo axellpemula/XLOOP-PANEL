@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getPublicKey } from "@/lib/utils/signing";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Tool Management — XLOOP PANEL" };
+export const metadata = { title: "Tool Management | Open Panel" };
 
 export default async function ToolsPage() {
   const user = await getSessionUser();

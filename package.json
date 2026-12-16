@@ -1,5 +1,5 @@
 {
-  "name": "xloop-panel",
+  "name": "open-panel",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -9,7 +9,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "keypair": "node scripts/generate-keypair.mjs"
+    "keypair": "node scripts/generate-keypair.mjs",
+    "test:validate": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test lib/api/validate.test.mjs",
+    "test:roles": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test lib/api/role-policy.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

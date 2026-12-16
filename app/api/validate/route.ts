@@ -79,13 +79,7 @@ export async function POST(request: Request) {
     toolVersion.length <= 64;
 
   if (!structurallyValid) {
-    await logAttempt(admin, {
-      ip,
-      key_value: keyValue || null,
-      hardware_id: hardwareId || null,
-      success: false,
-      reason: "invalid_request",
-    });
+    // Do not let unauthenticated malformed requests create unbounded database writes.
     return failure("invalid_request", 400);
   }
 

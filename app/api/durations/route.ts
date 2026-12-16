@@ -8,7 +8,7 @@ export async function GET() {
     const { user, admin } = await requireUser();
 
     let query = admin.from("duration_presets").select("*").order("days", { ascending: true });
-    if (user.role === "reseller") query = query.eq("is_active", true);
+    if (user.role !== "owner") query = query.eq("is_active", true);
 
     const { data, error } = await query;
     if (error) throw new Error(error.message);

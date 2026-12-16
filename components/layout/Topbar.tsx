@@ -107,7 +107,7 @@ export function Topbar({ user, title, onOpenMenu, onOpenSearch, scrollRef }: Top
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 flex h-[52px] items-center gap-2 rounded-none border-x-0 px-3 transition-[background-color,border-color,box-shadow] duration-200 md:h-14 md:rounded-card md:border-x",
+        "glass-nav sticky top-0 z-30 flex h-[52px] items-center gap-2 rounded-none border-x-0 px-3 transition-[background-color,border-color,box-shadow] duration-200 md:h-14 md:rounded-card md:border-x",
         scrolled
           ? "glass-strong border-glass-border shadow-[0_12px_36px_rgba(0,0,0,0.38)]"
           : "glass border-transparent"
@@ -125,7 +125,7 @@ export function Topbar({ user, title, onOpenMenu, onOpenSearch, scrollRef }: Top
       {/* Breadcrumb ringkas: brand kecil di atas, judul halaman sebagai fokus. */}
       <div className="min-w-0 flex-1 leading-tight">
         <p className="hidden text-[10px] font-semibold uppercase tracking-[0.18em] text-muted/70 sm:block">
-          XLOOP Panel
+          Open Panel
         </p>
         <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-text">{title}</p>
       </div>
@@ -171,7 +171,7 @@ export function Topbar({ user, title, onOpenMenu, onOpenSearch, scrollRef }: Top
           <span className="hidden min-w-0 flex-col items-start leading-tight sm:flex">
             <span className="max-w-[120px] truncate text-label font-medium text-text">{user.username}</span>
             <span className="text-[10px] uppercase tracking-[0.12em] text-muted">
-              {user.role === "owner" ? "Owner" : "Reseller"}
+              {user.role === "owner" ? "Owner" : user.role === "admin" ? "Admin" : "Reseller"}
             </span>
           </span>
           <ChevronDownIcon
@@ -220,10 +220,10 @@ export function Topbar({ user, title, onOpenMenu, onOpenSearch, scrollRef }: Top
                   <PlusIcon size={16} strokeWidth={1.5} />
                   Generate Key
                 </Link>
-                {user.role === "owner" ? (
+                {user.role !== "reseller" ? (
                   <Link href="/resellers" role="menuitem" data-profile-item className={profileItemClass} onClick={() => setProfileOpen(false)}>
                     <UsersIcon size={16} strokeWidth={1.5} />
-                    Kelola Reseller
+                    {user.role === "owner" ? "Kelola User" : "Kelola Reseller"}
                   </Link>
                 ) : (
                   <Link href="/credits" role="menuitem" data-profile-item className={profileItemClass} onClick={() => setProfileOpen(false)}>

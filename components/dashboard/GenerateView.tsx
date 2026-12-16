@@ -15,7 +15,7 @@ import {
 } from "@/components/icons";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { FieldWrap, Textarea } from "@/components/ui/Field";
+import { FieldWrap, Input, Textarea } from "@/components/ui/Field";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Select } from "@/components/ui/Select";
@@ -23,7 +23,7 @@ import { CopyButton, copyText } from "@/components/ui/CopyButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { apiFetch } from "@/lib/api/client";
-import { LIMITS } from "@/lib/utils/constants";
+import { KEY_REGEX, LIMITS } from "@/lib/utils/constants";
 import { formatDate, formatDateTime, formatNumber } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import type { DurationPreset, Role, ToolType } from "@/lib/utils/types";
@@ -65,6 +65,7 @@ function NumberStepper({
   onChange,
   min,
   max,
+  disabled = false,
 }: {
   id: string;
   label: string;
@@ -72,6 +73,7 @@ function NumberStepper({
   onChange: (value: string) => void;
   min: number;
   max: number;
+  disabled?: boolean;
 }) {
   const numeric = Number(value);
   const hasNumber = value.trim() !== "" && Number.isFinite(numeric);
@@ -86,7 +88,7 @@ function NumberStepper({
 
   return (
     <div className="flex h-10 items-stretch overflow-hidden rounded-lg border border-glass-border bg-white/[0.03] focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/20">
-      <button type="button" aria-label={`Kurangi ${label}`} onClick={() => step(-1)} disabled={hasNumber && numeric <= min} className={stepButton}>
+      <button type="button" aria-label={`Kurangi ${label}`} onClick={() => step(-1)} disabled={disabled || (hasNumber && numeric <= min)} className={stepButton}>
         <MinusIcon size={15} strokeWidth={1.6} />
       </button>
       <input
@@ -95,11 +97,12 @@ function NumberStepper({
         min={min}
         max={max}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         onWheel={(event) => event.currentTarget.blur()}
-        className="h-full min-w-0 flex-1 bg-transparent text-center text-body text-text outline-none tabular [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-full min-w-0 flex-1 bg-transparent text-center text-body text-text outline-none tabular disabled:cursor-not-allowed disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
-      <button type="button" aria-label={`Tambah ${label}`} onClick={() => step(1)} disabled={hasNumber && numeric >= max} className={stepButton}>
+      <button type="button" aria-label={`Tambah ${label}`} onClick={() => step(1)} disabled={disabled || (hasNumber && numeric >= max)} className={stepButton}>
         <PlusIcon size={15} strokeWidth={1.6} />
       </button>
     </div>
@@ -144,6 +147,8 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
   const router = useRouter();
   const resultRef = useRef<HTMLDivElement>(null);
   const isOwner = role === "owner";
+  const isAdmin = role === "admin";
+  const hasFreeGeneration = isOwner || isAdmin;
   const limits = LIMITS[role];
 
   const [tools, setTools] = useState<ToolType[]>([]);
@@ -155,6 +160,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
   const [durationMode, setDurationMode] = useState<"preset" | "custom">("preset");
   const [presetId, setPresetId] = useState("");
   const [customDays, setCustomDays] = useState("30");
+  const [customKey, setCustomKey] = useState("");
   const [maxDevice, setMaxDevice] = useState("1");
   const [quantity, setQuantity] = useState("1");
   const [note, setNote] = useState("");
@@ -211,8 +217,12 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
   const selectedPreset = presets.find((preset) => preset.id === presetId) ?? null;
 
   const qty = Number(quantity) || 0;
+  const isExactCustomKey = isOwner && durationMode === "custom" && customKey.length > 0;
+  const customKeyError = customKey && !KEY_REGEX.test(customKey)
+    ? "Gunakan 6–128 karakter: huruf kapital, angka, atau tanda hubung (-)."
+    : undefined;
   const days = durationMode === "custom" && isOwner ? Number(customDays) || 0 : selectedPreset?.days ?? 0;
-  const costPerKey = isOwner ? 0 : selectedPreset?.credit_cost ?? 0;
+  const costPerKey = hasFreeGeneration ? 0 : selectedPreset?.credit_cost ?? 0;
   const totalCost = costPerKey * qty;
   const creditAfter = currentCredit - totalCost;
   const estimatedExpiry = days > 0 ? new Date(Date.now() + days * 86_400_000) : null;
@@ -238,6 +248,8 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
     if (isOwner && durationMode === "custom" && (!Number.isInteger(days) || days < 1 || days > 3650)) {
       return setError("Custom durasi harus 1–3650 hari.");
     }
+    if (isExactCustomKey && customKeyError) return setError(customKeyError);
+    if (isExactCustomKey && qty !== 1) return setError("Key yang ditentukan sendiri hanya bisa dibuat satu per generate.");
 
     const deviceValue = Number(maxDevice);
     if (!Number.isInteger(deviceValue) || deviceValue < 1 || deviceValue > limits.maxDevice) {
@@ -265,6 +277,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
       if (isOwner && durationMode === "custom") {
         payload.duration_mode = "custom";
         payload.duration_days = days;
+        if (isExactCustomKey) payload.custom_key = customKey;
       } else {
         payload.duration_mode = "preset";
         payload.duration_preset_id = presetId;
@@ -298,7 +311,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
   function exportTxt() {
     if (!result) return;
     const header = [
-      `XLOOP PANEL — ${result.summary.tool} ${result.summary.version}`,
+      `Open Panel | ${result.summary.tool} ${result.summary.version}`,
       `Durasi: ${result.summary.duration_days === null ? "Lifetime" : `${result.summary.duration_days} hari`}`,
       `Max device: ${result.summary.max_device}`,
       `Jumlah: ${result.summary.quantity}`,
@@ -310,7 +323,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `xloop-keys-${Date.now()}.txt`;
+    link.download = `open-panel-keys-${Date.now()}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -322,7 +335,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
     <div>
       <PageHeader
         title="Generate Key"
-        description={isOwner ? "Buat key baru untuk tool apa pun." : "Buat key pakai preset durasi dan sisa credit kamu."}
+        description={isOwner ? "Buat key baru untuk tool apa pun." : isAdmin ? "Buat key gratis menggunakan preset durasi dari Owner." : "Buat key pakai preset durasi dan sisa credit kamu."}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -389,7 +402,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                 </section>
 
                 <section className="flex flex-col gap-3" aria-label="Pilih durasi">
-                  <SectionHeading step={2} title="Durasi" description={isOwner ? "Pakai preset atau tentukan masa aktif sendiri." : "Harga mengikuti preset yang dipilih."} />
+                  <SectionHeading step={2} title="Durasi" description={isOwner ? "Pakai preset atau tentukan masa aktif sendiri." : isAdmin ? "Hanya preset durasi yang disediakan Owner." : "Harga mengikuti preset yang dipilih."} />
                 {isOwner && (
                   <div className="inline-flex w-fit rounded-lg border border-glass-border bg-white/[0.03] p-0.5" role="group" aria-label="Mode durasi">
                     {(
@@ -415,10 +428,33 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                 )}
 
                 {isOwner && durationMode === "custom" ? (
-                  <FieldWrap label="Custom durasi (hari)" htmlFor="gen-custom-days" hint="1–3650 hari.">
-                    <NumberStepper id="gen-custom-days" label="custom durasi" value={customDays} onChange={setCustomDays} min={1} max={3650} />
-                    <QuickChips values={[7, 30, 90, 365]} current={customDays} onPick={setCustomDays} label="custom durasi" />
-                  </FieldWrap>
+                  <>
+                    <FieldWrap label="Custom durasi (hari)" htmlFor="gen-custom-days" hint="1–3650 hari.">
+                      <NumberStepper id="gen-custom-days" label="custom durasi" value={customDays} onChange={setCustomDays} min={1} max={3650} />
+                      <QuickChips values={[7, 30, 90, 365]} current={customDays} onPick={setCustomDays} label="custom durasi" />
+                    </FieldWrap>
+                    <FieldWrap
+                      label="Format Key"
+                      htmlFor="gen-custom-key"
+                      hint="Opsional; key dipakai persis dan harus unik. 6–128 karakter: huruf kapital, angka, atau -. Kosongkan untuk key acak; hindari key yang mudah ditebak."
+                      error={customKeyError}
+                    >
+                      <Input
+                        id="gen-custom-key"
+                        value={customKey}
+                        onChange={(event) => {
+                          setCustomKey(event.target.value.toUpperCase());
+                          if (event.target.value.length > 0) setQuantity("1");
+                        }}
+                        placeholder="OPEN-PANEL-01"
+                        maxLength={128}
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                        aria-invalid={Boolean(customKeyError)}
+                      />
+                    </FieldWrap>
+                  </>
                 ) : presets.length > 0 && presets.length <= 6 ? (
                   <div className="flex flex-col gap-2">
                     <span id="gen-duration-label" className="text-label font-medium text-muted">
@@ -436,7 +472,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                             className={cn(
                               "rounded-card border p-3 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]",
                               selected
-                                ? "border-accent/45 bg-accent-soft shadow-[0_8px_24px_rgba(139,147,255,0.12)]"
+                                ? "border-accent/45 bg-accent-soft shadow-[0_8px_24px_rgba(184,216,116,0.12)]"
                                 : "border-glass-border bg-white/[0.025] hover:border-white/15 hover:bg-white/[0.045]"
                             )}
                           >
@@ -449,7 +485,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                             <span className="block truncate text-body font-medium text-text">{preset.name}</span>
                             <span className="mt-1 flex flex-wrap items-center gap-1.5 text-label text-muted">
                               <span className="tabular">{formatNumber(preset.days)} hari</span>
-                              {!isOwner && (
+                              {!hasFreeGeneration && (
                                 <span className="rounded-full border border-accent/20 bg-accent-soft px-1.5 py-0.5 font-medium text-accent tabular">
                                   {formatNumber(preset.credit_cost)} credit
                                 </span>
@@ -486,7 +522,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                       options={presets.map((preset) => ({
                         value: preset.id,
                         label: `${preset.name} · ${preset.days} hari`,
-                        hint: isOwner ? undefined : `${formatNumber(preset.credit_cost)} credit`,
+                        hint: hasFreeGeneration ? undefined : `${formatNumber(preset.credit_cost)} credit`,
                       }))}
                     />
                   </FieldWrap>
@@ -501,9 +537,23 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                     <QuickChips values={[1, 2, 3, 5].filter((value) => value <= limits.maxDevice)} current={maxDevice} onPick={setMaxDevice} label="max device" />
                   </FieldWrap>
 
-                  <FieldWrap label="Quantity" htmlFor="gen-quantity">
-                    <NumberStepper id="gen-quantity" label="quantity" value={quantity} onChange={setQuantity} min={1} max={limits.maxQty} />
-                    <QuickChips values={[1, 5, 10, 25].filter((value) => value <= limits.maxQty)} current={quantity} onPick={setQuantity} label="quantity" />
+                  <FieldWrap
+                    label="Quantity"
+                    htmlFor="gen-quantity"
+                    hint={isExactCustomKey ? "Key yang diketik hanya membuat satu key." : undefined}
+                  >
+                    <NumberStepper
+                      id="gen-quantity"
+                      label="quantity"
+                      value={isExactCustomKey ? "1" : quantity}
+                      onChange={setQuantity}
+                      min={1}
+                      max={limits.maxQty}
+                      disabled={isExactCustomKey}
+                    />
+                    {!isExactCustomKey && (
+                      <QuickChips values={[1, 5, 10, 25].filter((value) => value <= limits.maxQty)} current={quantity} onPick={setQuantity} label="quantity" />
+                    )}
                   </FieldWrap>
                 </div>
                 </section>
@@ -529,7 +579,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
 
                 <Button type="submit" variant="primary" loading={loading} className="w-full lg:hidden" icon={<PlusIcon size={16} strokeWidth={1.5} />}>
                   Buat {qty > 1 ? `${formatNumber(qty)} Key` : "Key"}
-                  {!isOwner && totalCost > 0 ? ` · ${formatNumber(totalCost)} credit` : ""}
+                  {!hasFreeGeneration && totalCost > 0 ? ` · ${formatNumber(totalCost)} credit` : ""}
                 </Button>
               </>
             )}
@@ -552,6 +602,9 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                   { label: "Tool", value: selectedTool?.name ?? "Belum dipilih" },
                   { label: "Version", value: selectedVersion?.name ?? "Belum dipilih" },
                   { label: "Durasi", value: durationLabel },
+                  ...(isOwner && durationMode === "custom"
+                    ? [{ label: "Format Key", value: customKey || "Otomatis" }]
+                    : []),
                   {
                     label: "Perkiraan expired",
                     value: estimatedExpiry ? formatDate(estimatedExpiry.toISOString()) : "Pilih durasi dulu",
@@ -568,14 +621,14 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
 
               <div className="border-t border-dashed border-glass-border" aria-hidden />
 
-              {isOwner ? (
+              {hasFreeGeneration ? (
                 <div className="flex items-start gap-3 rounded-card border border-accent/15 bg-accent-soft p-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/20 text-accent">
                     <WalletIcon size={17} strokeWidth={1.5} />
                   </span>
                   <div>
                     <p className="text-body font-medium text-text">Tanpa potongan credit</p>
-                    <p className="mt-0.5 text-label text-muted">Generate sebagai owner tidak mengurangi saldo credit reseller mana pun.</p>
+                    <p className="mt-0.5 text-label text-muted">{isAdmin ? "Durasi mengikuti preset Owner; saldo credit tidak dipotong." : "Generate sebagai owner tidak mengurangi saldo credit reseller mana pun."}</p>
                   </div>
                 </div>
               ) : (
@@ -641,7 +694,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                 icon={<PlusIcon size={16} strokeWidth={1.5} />}
               >
                 Buat {qty > 1 ? `${formatNumber(qty)} Key` : "Key"}
-                {!isOwner && totalCost > 0 ? ` · ${formatNumber(totalCost)} credit` : ""}
+                {!hasFreeGeneration && totalCost > 0 ? ` · ${formatNumber(totalCost)} credit` : ""}
               </Button>
             </GlassCard>
           </div>
