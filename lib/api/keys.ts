@@ -13,7 +13,7 @@ export async function getOwnedKey(ctx: AuthContext, id: string): Promise<License
   if (!data) throw new ApiError("Key tidak ditemukan.", 404);
 
   const key = data as unknown as LicenseKey;
-  if (ctx.user.role === "reseller" && key.created_by !== ctx.user.id) {
+  if (ctx.user.role !== "owner" && key.created_by !== ctx.user.id) {
     throw new ApiError("Key ini bukan milik kamu.", 403);
   }
   return key;

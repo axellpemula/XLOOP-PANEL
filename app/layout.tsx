@@ -4,12 +4,12 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "XLOOP PANEL",
-  description: "Panel manajemen key XLOOP",
+  title: "Open Panel",
+  description: "Panel untuk mengelola key, masa aktif, perangkat, dan credit reseller.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#141311",
+  themeColor: "#141612",
   width: "device-width",
   initialScale: 1,
 };

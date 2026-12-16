@@ -50,6 +50,7 @@ export function DashboardView({ role, credit }: { role: Role; credit: number }) 
   const [loading, setLoading] = useState(true);
 
   const isOwner = role === "owner";
+  const canManageResellers = role === "owner" || role === "admin";
 
   async function load() {
     setLoading(true);
@@ -83,7 +84,7 @@ export function DashboardView({ role, credit }: { role: Role; credit: number }) 
     <div>
       <PageHeader
         title="Dashboard"
-        description={isOwner ? "Ringkasan semua key, reseller, dan aktivitas panel." : "Ringkasan key dan credit milik kamu."}
+        description={isOwner ? "Ringkasan semua key, reseller, dan aktivitas panel." : role === "admin" ? "Ringkasan key milikmu dan reseller yang kamu kelola." : "Ringkasan key dan credit milik kamu."}
         action={
           <div className="flex items-center gap-2">
             <Button
@@ -177,7 +178,7 @@ export function DashboardView({ role, credit }: { role: Role; credit: number }) 
           </Reveal>
 
           {/* Baris sekunder */}
-          {isOwner ? (
+          {canManageResellers ? (
             <>
               <Reveal index={4} className="col-span-2 lg:col-span-4">
                 <StatCard
