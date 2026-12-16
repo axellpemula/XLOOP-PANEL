@@ -241,7 +241,7 @@ export function KeysView({ role, credit, initialSearch = "" }: KeysViewProps) {
             value={search}
             onChange={(event) => resetPage(setSearch)(event.target.value)}
             placeholder="Cari key…"
-            className="pl-9 font-mono text-label uppercase placeholder:normal-case"
+            className="pl-11 font-mono text-label uppercase placeholder:normal-case"
             aria-label="Cari key"
           />
         </div>
