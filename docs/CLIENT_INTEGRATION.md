@@ -1,6 +1,6 @@
 # Integrasi Client — `/api/validate`
 
-Panduan untuk sisi tool/mod yang memakai lisensi XLOOP. Tujuannya: response validasi **tidak bisa dipalsukan** dan tool **tidak bisa jalan** tanpa payload rahasia dari server.
+Panduan untuk sisi tool/mod yang memakai lisensi Open Panel. Tujuannya: response validasi **tidak bisa dipalsukan** dan tool **tidak bisa jalan** tanpa payload rahasia dari server.
 
 ---
 
@@ -52,6 +52,8 @@ Gagal (tanpa signature — semua response non-sukses wajib dianggap gagal):
 
 Reason yang mungkin: `invalid_request`, `invalid_key`, `key_expired`, `key_banned`, `wrong_tool`, `wrong_version`, `device_limit_exceeded`, `rate_limited`, `signing_unavailable`.
 
+Key otomatis memakai format `XLVP-XXXX-XXXX`. Owner juga dapat membuat satu key persis sesuai input ketika memilih durasi Custom. Kedua jenis key diterima endpoint ini; formatnya 6–128 karakter, hanya huruf kapital, angka, dan tanda hubung (`-`).
+
 ---
 
 ## Hardware ID
@@ -89,7 +91,7 @@ from urllib import request, error
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from cryptography.exceptions import InvalidSignature
 
-PANEL_URL = "https://panel.xloop.dev"
+PANEL_URL = "https://your-panel.example"  # Ganti dengan domain deployment panel
 TOOL_SLUG = "perkakas"
 TOOL_VERSION = "1.8.0"
 
@@ -197,7 +199,7 @@ import { createPublicKey, verify as cryptoVerify } from "node:crypto";
 import { createHash, randomBytes, createHmac } from "node:crypto";
 import os from "node:os";
 
-const PANEL_URL = "https://panel.xloop.dev";
+const PANEL_URL = "https://your-panel.example"; // Ganti dengan domain deployment panel
 const TOOL_SLUG = "perkakas";
 const TOOL_VERSION = "1.8.0";
 
