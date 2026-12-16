@@ -9,15 +9,15 @@ function isPublic(pathname: string) {
 }
 
 const SETUP_HTML = `<!doctype html><html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Panel | Setup</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#141612;color:#f3efe7;
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>XLOOP PANEL — setup</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#141311;color:#f1eee9;
 font:14px/1.6 ui-sans-serif,system-ui,sans-serif;padding:24px}main{max-width:520px;border:1px solid rgba(255,255,255,.1);
 background:rgba(255,255,255,.05);border-radius:16px;padding:24px}h1{font-size:20px;margin:0 0 8px}
 code{background:rgba(255,255,255,.06);padding:2px 6px;border-radius:6px;font-size:13px}
 p{color:#a8a299;margin:8px 0}</style></head><body><main><h1>Environment Supabase belum diset</h1>
 <p>Isi <code>NEXT_PUBLIC_SUPABASE_URL</code> dan <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>
 (plus <code>SUPABASE_SERVICE_ROLE_KEY</code>) di <code>.env.local</code>, lalu restart server.</p>
-<p>Lihat README bagian <strong>Menjalankan aplikasi</strong> dan <strong>Environment variables</strong>.</p></main></body></html>`;
+<p>Lihat README bagian <strong>Setup Supabase</strong> dan <strong>Environment variables</strong>.</p></main></body></html>`;
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

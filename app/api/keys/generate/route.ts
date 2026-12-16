@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { handleApiError, requireUser, ApiError } from "@/lib/api/auth";
 import { generateUniqueKeys } from "@/lib/utils/keygen";
-import { KEY_REGEX, LIMITS } from "@/lib/utils/constants";
+import { LIMITS } from "@/lib/utils/constants";
 import { addDays } from "@/lib/utils/date";
 import type { DurationPreset, Profile, ToolType, ToolVersion } from "@/lib/utils/types";
-import { generationCreditCost, usesPresetOnly } from "@/lib/api/role-policy";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +15,6 @@ interface GenerateBody {
   duration_days?: number | null;
   max_device?: number;
   quantity?: number;
-  custom_key?: string | null;
   note?: string | null;
 }
 
@@ -44,21 +42,6 @@ export async function POST(request: Request) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > limits.maxQty) {
       throw new ApiError(`Quantity harus 1–${limits.maxQty}.`, 400);
     }
-
-    if (body.custom_key !== undefined && body.custom_key !== null && typeof body.custom_key !== "string") {
-      throw new ApiError("Format Key tidak valid.", 400);
-    }
-    const customKey = typeof body.custom_key === "string" && body.custom_key.length > 0 ? body.custom_key : null;
-    if (customKey && (user.role !== "owner" || body.duration_mode !== "custom")) {
-      throw new ApiError("Format Key khusus hanya tersedia untuk Owner dengan durasi Custom.", 403);
-    }
-    if (customKey && !KEY_REGEX.test(customKey)) {
-      throw new ApiError("Format Key harus 6–128 karakter: huruf kapital, angka, atau tanda hubung (-).", 400);
-    }
-    if (customKey && quantity !== 1) {
-      throw new ApiError("Key yang ditentukan sendiri hanya bisa dibuat satu per generate.", 400);
-    }
-
     if (!Number.isInteger(maxDevice) || maxDevice < 1 || maxDevice > limits.maxDevice) {
       throw new ApiError(
         `Max device harus 1–${limits.maxDevice}${user.role === "reseller" ? " untuk Reseller" : ""}.`,
@@ -83,7 +66,7 @@ export async function POST(request: Request) {
     let durationDays: number | null = null;
     let creditCost = 0;
 
-    if (usesPresetOnly(user.role)) {
+    if (user.role === "reseller") {
       if (!body.duration_preset_id) throw new ApiError("Durasi wajib dipilih.", 400);
 
       const { data: preset } = await admin
@@ -96,7 +79,7 @@ export async function POST(request: Request) {
       if (!preset.is_active) throw new ApiError("Preset durasi sedang nonaktif.", 400);
 
       durationDays = preset.days;
-      creditCost = generationCreditCost(user.role, preset.credit_cost);
+      creditCost = preset.credit_cost;
     } else if (body.duration_mode === "custom") {
       const days = Number(body.duration_days ?? 0);
       if (!Number.isInteger(days) || days < 1 || days > 3650) {
@@ -122,17 +105,6 @@ export async function POST(request: Request) {
 
     // --- cek & potong credit (reseller) ---
     let balanceAfter: number | null = null;
-    const refundCredit = async () => {
-      if (balanceAfter === null) return;
-      const { error } = await admin.rpc("refund_key_generation_credit", {
-        p_user_id: user.id,
-        p_amount: totalCost,
-      });
-      if (error) {
-        console.error("[api] credit refund failed", error.message);
-        throw new ApiError("Generate gagal dan saldo perlu diperiksa Owner.", 500);
-      }
-    };
 
     if (user.role === "reseller" && totalCost > 0) {
       const { data: profile } = await admin
@@ -173,8 +145,8 @@ export async function POST(request: Request) {
       attempt += 1;
 
       const existing = new Set<string>();
-      // Key custom dipakai persis seperti input; key otomatis dibuat acak.
-      const candidates = customKey ? [customKey] : generateUniqueKeys(quantity, existing);
+      // Ambil sampel key yang sudah ada untuk pola yang mirip tidak perlu — cek langsung setelah generate.
+      const candidates = generateUniqueKeys(quantity, existing);
 
       const { data: dupeCheck } = await admin
         .from("keys")
@@ -184,9 +156,6 @@ export async function POST(request: Request) {
       const dupes = new Set(((dupeCheck ?? []) as { key_value: string }[]).map((row) => row.key_value));
       const unique = candidates.filter((value) => !dupes.has(value));
 
-      if (customKey && dupes.has(customKey)) {
-        throw new ApiError("Key ini sudah pernah digunakan.", 409);
-      }
       if (unique.length === 0) continue;
 
       // Kalau ada duplikat, generate ulang sisa slot supaya quantity tetap terpenuhi.
@@ -212,13 +181,12 @@ export async function POST(request: Request) {
 
       const { data, error } = await admin.from("keys").insert(rows).select("key_value");
       if (error) {
-        // Duplikat balapan dengan request lain → key acak dicoba ulang, key khusus melaporkan konflik.
-        if (error.code === "23505" && customKey) {
-          throw new ApiError("Key ini sudah pernah digunakan.", 409);
-        }
+        // Duplikat balapan dengan request lain → coba ulang.
         if (error.code === "23505" && attempt < 3) continue;
         // Gagal total: kembalikan credit yang sudah dipotong.
-        await refundCredit();
+        if (balanceAfter !== null) {
+          await admin.from("profiles").update({ credit: balanceAfter + totalCost }).eq("id", user.id);
+        }
         throw new Error(error.message);
       }
 
@@ -227,7 +195,9 @@ export async function POST(request: Request) {
     }
 
     if (inserted.length === 0) {
-      await refundCredit();
+      if (balanceAfter !== null) {
+        await admin.from("profiles").update({ credit: balanceAfter + totalCost }).eq("id", user.id);
+      }
       throw new ApiError("Gagal membuat key unik. Coba lagi.", 500);
     }
 

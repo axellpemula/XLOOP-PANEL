@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertIcon, EyeIcon, EyeOffIcon, KeyIcon, ShieldIcon, WalletIcon } from "@/components/icons";
-import { OpenPanelMark, OpenPanelTile } from "@/components/icons/brand";
+import { XloopMark, XloopTile } from "@/components/icons/brand";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { apiFetch } from "@/lib/api/client";
@@ -94,18 +94,19 @@ export function LoginForm() {
         className="relative hidden overflow-hidden border-r border-glass-border p-8 lg:flex lg:flex-col lg:justify-between"
         style={{
           background:
-            "radial-gradient(520px circle at 8% 0%, rgba(184,216,116,0.16), transparent 58%), radial-gradient(460px circle at 100% 100%, rgba(111,174,130,0.11), transparent 60%), rgba(255,255,255,0.025)",
+            "radial-gradient(520px circle at 8% 0%, rgba(139,147,255,0.22), transparent 58%), radial-gradient(460px circle at 100% 100%, rgba(111,174,130,0.11), transparent 60%), rgba(255,255,255,0.025)",
         }}
       >
-        <OpenPanelMark
+        <XloopMark
           size={300}
+          strokeWidth={1.15}
           className="pointer-events-none absolute -bottom-16 -right-16 text-accent opacity-[0.07]"
         />
 
         <div className="relative flex items-center gap-3">
-          <OpenPanelTile size={40} className="drop-shadow-[0_8px_24px_rgba(184,216,116,0.28)]" />
+          <XloopTile size={40} className="drop-shadow-[0_8px_24px_rgba(139,147,255,0.4)]" />
           <div className="leading-tight">
-            <p className="text-body font-semibold tracking-[0.08em] text-text">Open Panel</p>
+            <p className="text-body font-semibold tracking-[0.08em] text-text">XLOOP</p>
             <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">License Panel</p>
           </div>
         </div>
@@ -155,10 +156,10 @@ export function LoginForm() {
       {/* Form */}
       <section className="flex flex-col justify-center p-6 sm:p-8">
         <div className="mb-6">
-          <OpenPanelTile size={40} className="mb-4 drop-shadow-[0_8px_24px_rgba(184,216,116,0.24)] lg:hidden" />
+          <XloopTile size={40} className="mb-4 drop-shadow-[0_8px_24px_rgba(139,147,255,0.35)] lg:hidden" />
           <p className="text-label uppercase tracking-[0.18em] text-muted">Masuk panel</p>
           <h1 className="mt-1 text-title font-semibold text-text">Selamat datang kembali</h1>
-          <p className="mt-1 text-body text-muted">Gunakan akun Owner, Admin, atau Reseller untuk masuk.</p>
+          <p className="mt-1 text-body text-muted">Gunakan akun Owner atau Reseller kamu untuk melanjutkan.</p>
         </div>
 
         <form onSubmit={onSubmit} className="flex flex-col gap-4">

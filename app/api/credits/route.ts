@@ -20,18 +20,8 @@ export async function GET(request: Request) {
       .from("credit_logs")
       .select("*, user:profiles!credit_logs_user_id_fkey(id,username)", { count: "exact" });
 
-    if (user.role === "reseller") {
-      query = query.eq("user_id", user.id);
-    } else if (user.role === "admin") {
-      const { data: managed } = await admin.from("profiles").select("id").eq("role", "reseller").eq("created_by", user.id);
-      const managedIds = (managed ?? []).map((profile) => profile.id);
-      if (managedIds.length === 0) {
-        return NextResponse.json({ data: [], page, perPage, total: 0, totalPages: 1 });
-      }
-      query = query.in("user_id", managedIds);
-    } else if (reseller) {
-      query = query.eq("user_id", reseller);
-    }
+    if (user.role === "reseller") query = query.eq("user_id", user.id);
+    else if (reseller) query = query.eq("user_id", reseller);
 
     if (action === "topup" || action === "generate") query = query.eq("action", action);
     if (from) query = query.gte("created_at", new Date(`${from}T00:00:00+07:00`).toISOString());

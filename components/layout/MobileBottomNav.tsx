@@ -25,8 +25,8 @@ export function MobileBottomNav({ role, onOpenMenu }: { role: Role; onOpenMenu: 
     { href: "/keys", label: "Key", icon: KeyIcon },
   ];
   const right: BottomItem[] =
-    role === "owner" || role === "admin"
-      ? [{ href: "/resellers", label: role === "owner" ? "User" : "Reseller", icon: UsersIcon }]
+    role === "owner"
+      ? [{ href: "/resellers", label: "Reseller", icon: UsersIcon }]
       : [{ href: "/credits", label: "Credit", icon: ScrollTextIcon }];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);

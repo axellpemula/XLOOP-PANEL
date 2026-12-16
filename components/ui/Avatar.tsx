@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
  */
 
 const PALETTES: Array<[string, string]> = [
-  ["#c7e58a", "#91b95b"], // lime (aksen utama)
+  ["#a5acff", "#7c86f5"], // periwinkle (aksen utama)
   ["#8fd0ae", "#5da37d"],
   ["#eec27f", "#cf9a44"],
   ["#efa6bd", "#c96b8d"],

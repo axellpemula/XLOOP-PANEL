@@ -29,15 +29,8 @@ export const MENU: Record<Role, MenuItem[]> = {
     { href: "/keys", label: "Key List", icon: KeyIcon, section: "Utama", keywords: "daftar key lisensi cari key" },
     { href: "/tools", label: "Tool Management", icon: ToolsIcon, section: "Kelola", keywords: "tool version versi public key secret" },
     { href: "/durations", label: "Duration Setting", icon: TimerIcon, section: "Kelola", keywords: "durasi preset harga credit masa aktif" },
-    { href: "/resellers", label: "User", icon: UsersIcon, section: "Kelola", keywords: "akun admin reseller topup credit pengguna" },
+    { href: "/resellers", label: "Reseller", icon: UsersIcon, section: "Kelola", keywords: "akun reseller topup credit pengguna" },
     { href: "/credits", label: "Credit Log", icon: ScrollTextIcon, section: "Laporan", keywords: "riwayat transaksi credit export csv" },
-  ],
-  admin: [
-    { href: "/dashboard", label: "Dashboard", icon: DashboardIcon, section: "Utama", keywords: "beranda ringkasan statistik" },
-    { href: "/generate", label: "Generate Key", icon: PlusIcon, section: "Utama", keywords: "buat key baru generate lisensi" },
-    { href: "/keys", label: "Key List", icon: KeyIcon, section: "Utama", keywords: "daftar key lisensi cari key" },
-    { href: "/resellers", label: "Reseller", icon: UsersIcon, section: "Kelola", keywords: "akun reseller pengguna" },
-    { href: "/credits", label: "Credit Log", icon: ScrollTextIcon, section: "Laporan", keywords: "riwayat transaksi credit reseller" },
   ],
   reseller: [
     { href: "/dashboard", label: "Dashboard", icon: DashboardIcon, section: "Utama", keywords: "beranda ringkasan statistik" },
@@ -61,8 +54,8 @@ export function menuGroups(role: Role): MenuGroup[] {
 }
 
 export function pageTitle(pathname: string): string {
-  const match = [...MENU.owner, ...MENU.admin, ...MENU.reseller].find(
+  const match = [...MENU.owner, ...MENU.reseller].find(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
   );
-  return match?.label ?? "Open Panel";
+  return match?.label ?? "XLOOP PANEL";
 }
