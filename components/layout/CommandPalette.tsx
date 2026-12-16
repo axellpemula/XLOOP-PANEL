@@ -53,7 +53,7 @@ export function CommandPalette({ open, role, onClose }: CommandPaletteProps) {
         ? [
             { id: "act-tool", label: "Tambah Tool", detail: "Aksi", href: "/tools", icon: ToolsIcon, keywords: "buat tool baru tambah versi" },
             { id: "act-duration", label: "Tambah Preset Durasi", detail: "Aksi", href: "/durations", icon: TimerIcon, keywords: "buat durasi preset baru" },
-            { id: "act-reseller", label: "Tambah User", detail: "Aksi", href: "/resellers", icon: UsersIcon, keywords: "buat akun admin reseller topup pengguna" },
+            { id: "act-reseller", label: "Tambah Reseller", detail: "Aksi", href: "/resellers", icon: UsersIcon, keywords: "buat akun reseller topup pengguna" },
           ]
         : [
             { id: "act-generate", label: "Buat Key Baru", detail: "Aksi", href: "/generate", icon: PlusIcon, keywords: "generate buat key lisensi" },
@@ -183,7 +183,7 @@ export function CommandPalette({ open, role, onClose }: CommandPaletteProps) {
             aria-modal="true"
             aria-label="Pencarian dan perintah cepat"
             className="glass-strong relative z-10 w-full max-w-xl overflow-hidden rounded-shell"
-            style={{ boxShadow: "0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(184,216,116,0.08)" }}
+            style={{ boxShadow: "0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(139,147,255,0.08)" }}
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             animate={reduce ? { opacity: 1, transition: { duration: 0.1 } } : { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 420, damping: 34 } }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.11 } }}
@@ -230,7 +230,7 @@ export function CommandPalette({ open, role, onClose }: CommandPaletteProps) {
                       onClick={() => run(command)}
                       className={cn(
                         "flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors duration-100",
-                        isActive ? "bg-[rgba(184,216,116,0.13)] text-text" : "text-muted"
+                        isActive ? "bg-[rgba(139,147,255,0.13)] text-text" : "text-muted"
                       )}
                     >
                       <span

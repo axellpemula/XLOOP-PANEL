@@ -1,19 +1,16 @@
 import { NextResponse } from "next/server";
-import { ApiError, handleApiError, requireResellerManager } from "@/lib/api/auth";
+import { ApiError, handleApiError, requireOwner } from "@/lib/api/auth";
 import type { CreditLog, Profile } from "@/lib/utils/types";
-import { canManageUser } from "@/lib/api/role-policy";
 
 export const dynamic = "force-dynamic";
 
 async function getReseller(id: string) {
-  const { user, admin } = await requireResellerManager();
+  const { admin } = await requireOwner();
   const { data, error } = await admin.from("profiles").select("*").eq("id", id).maybeSingle<Profile>();
   if (error) throw new Error(error.message);
   if (!data) throw new ApiError("Reseller tidak ditemukan.", 404);
-  if (!canManageUser(user.role, user.id, data.role, data.created_by)) {
-    throw new ApiError("Kamu tidak dapat mengelola akun ini.", 403);
-  }
-  return { profile: data, admin, user };
+  if (data.role !== "reseller") throw new ApiError("Akun ini bukan reseller.", 400);
+  return { profile: data, admin };
 }
 
 export async function GET(_request: Request, { params }: { params: { id: string } }) {
@@ -52,7 +49,8 @@ interface UpdateBody {
 
 export async function PUT(request: Request, { params }: { params: { id: string } }) {
   try {
-    const { profile, admin, user } = await getReseller(params.id);
+    const { profile, admin } = await getReseller(params.id);
+    const { user: owner } = await requireOwner();
 
     let body: UpdateBody;
     try {
@@ -62,9 +60,6 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     }
 
     if (body.action === "topup") {
-      if (user.role !== "owner" || profile.role !== "reseller") {
-        throw new ApiError("Topup credit hanya tersedia untuk akun Reseller oleh Owner.", 403);
-      }
       const amount = Number(body.amount ?? 0);
       if (!Number.isInteger(amount) || amount === 0) throw new ApiError("Jumlah topup tidak valid.", 400);
       if (amount < -1_000_000 || amount > 1_000_000) throw new ApiError("Jumlah topup di luar batas.", 400);
@@ -89,7 +84,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
         amount,
         balance_after: balanceAfter,
         note: (body.note ?? "").trim().slice(0, 200) || (amount > 0 ? "Topup credit" : "Penyesuaian credit"),
-        created_by: user.id,
+        created_by: owner.id,
       });
 
       return NextResponse.json({ reseller: updated });
@@ -174,17 +169,6 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
   try {
     const { profile, admin } = await getReseller(params.id);
-
-    if (profile.role === "admin") {
-      const { count: managedCount } = await admin
-        .from("profiles")
-        .select("id", { count: "exact", head: true })
-        .eq("role", "reseller")
-        .eq("created_by", profile.id);
-      if ((managedCount ?? 0) > 0) {
-        throw new ApiError("Admin masih memiliki Reseller. Hapus akun Reseller tersebut lebih dulu.", 409);
-      }
-    }
 
     const { count } = await admin
       .from("keys")

@@ -1,31 +1,22 @@
 import { NextResponse } from "next/server";
-import { ApiError, handleApiError, requireResellerManager } from "@/lib/api/auth";
+import { ApiError, handleApiError, requireOwner } from "@/lib/api/auth";
 import type { Profile } from "@/lib/utils/types";
-import { roleForNewUser } from "@/lib/api/role-policy";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { user, admin } = await requireResellerManager();
+    const { admin } = await requireOwner();
 
-    let profilesQuery = admin.from("profiles").select("*");
-    profilesQuery = user.role === "owner"
-      ? profilesQuery.in("role", ["admin", "reseller"])
-      : profilesQuery.eq("role", "reseller").eq("created_by", user.id);
-    const { data: profiles, error } = await profilesQuery.order("created_at", { ascending: false });
+    const [{ data: profiles, error }, { data: keys }] = await Promise.all([
+      admin.from("profiles").select("*").eq("role", "reseller").order("created_at", { ascending: false }),
+      admin.from("keys").select("created_by"),
+    ]);
+
     if (error) throw new Error(error.message);
 
-    const profileIds = ((profiles ?? []) as Profile[]).filter((profile) => profile.role === "reseller").map((profile) => profile.id);
-    let keys: { created_by: string }[] = [];
-    if (profileIds.length > 0) {
-      const { data, error: keyError } = await admin.from("keys").select("created_by").in("created_by", profileIds);
-      if (keyError) throw new Error(keyError.message);
-      keys = (data ?? []) as { created_by: string }[];
-    }
-
     const counts = new Map<string, number>();
-    for (const row of keys) {
+    for (const row of (keys ?? []) as { created_by: string }[]) {
       counts.set(row.created_by, (counts.get(row.created_by) ?? 0) + 1);
     }
 
@@ -43,7 +34,6 @@ export async function GET() {
 
 interface CreateBody {
   username?: string;
-  role?: "admin" | "reseller";
   email?: string;
   password?: string;
   credit?: number;
@@ -51,7 +41,7 @@ interface CreateBody {
 
 export async function POST(request: Request) {
   try {
-    const { user: creator, admin } = await requireResellerManager();
+    const { user: owner, admin } = await requireOwner();
 
     let body: CreateBody;
     try {
@@ -63,11 +53,7 @@ export async function POST(request: Request) {
     const username = (body.username ?? "").trim().slice(0, 40);
     const email = (body.email ?? "").trim().toLowerCase();
     const password = body.password ?? "";
-    const role = roleForNewUser(creator.role, body.role);
-    if (!role) {
-      throw new ApiError("Role user tidak valid atau tidak diizinkan.", creator.role === "admin" ? 403 : 400);
-    }
-    const credit = creator.role === "owner" && role === "reseller" ? Number(body.credit ?? 0) : 0;
+    const credit = Number(body.credit ?? 0);
 
     if (username.length < 3) throw new ApiError("Username minimal 3 karakter.", 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError("Format email tidak valid.", 400);
@@ -100,9 +86,8 @@ export async function POST(request: Request) {
         id: created.user.id,
         username,
         email,
-        role,
+        role: "reseller",
         credit,
-        created_by: creator.id,
         is_active: true,
       })
       .select("*")
@@ -124,7 +109,7 @@ export async function POST(request: Request) {
         amount: credit,
         balance_after: credit,
         note: "Credit awal",
-        created_by: creator.id,
+        created_by: owner.id,
       });
     }
 

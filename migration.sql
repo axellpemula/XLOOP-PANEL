@@ -4,18 +4,12 @@ create table if not exists profiles (
   id uuid references auth.users(id) on delete cascade primary key,
   username text unique not null,
   email text not null,
-  role text check (role in ('owner', 'admin', 'reseller')) not null,
+  role text check (role in ('owner', 'reseller')) not null,
   credit integer default 0,
-  created_by uuid references profiles(id) on delete set null,
   is_active boolean default true,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
-
-alter table profiles add column if not exists created_by uuid references profiles(id) on delete set null;
-alter table profiles drop constraint if exists profiles_role_check;
-alter table profiles add constraint profiles_role_check check (role in ('owner', 'admin', 'reseller'));
-create index if not exists idx_profiles_created_by on profiles(created_by);
 
 create table if not exists tool_types (
   id uuid primary key default gen_random_uuid(),
@@ -118,11 +112,6 @@ returns boolean as $$
   select exists (select 1 from profiles where id = auth.uid() and role = 'owner');
 $$ language sql security definer stable set search_path = public;
 
-create or replace function is_admin()
-returns boolean as $$
-  select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
-$$ language sql security definer stable set search_path = public;
-
 create or replace function register_device(p_key_id uuid, p_hwid text)
 returns table(result text, current_devices integer) as $$
 declare
@@ -155,27 +144,6 @@ $$ language plpgsql;
 revoke execute on function register_device(uuid, text) from public;
 revoke execute on function register_device(uuid, text) from anon, authenticated;
 grant execute on function register_device(uuid, text) to service_role;
-
-create or replace function refund_key_generation_credit(p_user_id uuid, p_amount integer)
-returns void as $$
-begin
-  if p_amount is null or p_amount <= 0 then
-    raise exception 'invalid refund amount';
-  end if;
-
-  update profiles
-  set credit = credit + p_amount
-  where id = p_user_id
-    and credit <= 2147483647 - p_amount;
-
-  if not found then
-    raise exception 'credit refund could not be applied';
-  end if;
-end;
-$$ language plpgsql set search_path = public;
-revoke execute on function refund_key_generation_credit(uuid, integer) from public;
-revoke execute on function refund_key_generation_credit(uuid, integer) from anon, authenticated;
-grant execute on function refund_key_generation_credit(uuid, integer) to service_role;
 
 create or replace function cleanup_validation_attempts()
 returns void as $$
@@ -239,10 +207,6 @@ create policy "Users see own profile" on profiles for select using (auth.uid() =
 
 drop policy if exists "Owner sees all profiles" on profiles;
 create policy "Owner sees all profiles" on profiles for select using (is_owner());
-drop policy if exists "Admin sees created reseller profiles" on profiles;
-create policy "Admin sees created reseller profiles" on profiles for select using (
-  is_admin() and role = 'reseller' and created_by = auth.uid()
-);
 
 drop policy if exists "Owner manages profiles" on profiles;
 create policy "Owner manages profiles" on profiles for all using (is_owner()) with check (is_owner());
@@ -270,8 +234,6 @@ create policy "Owner sees all keys" on keys for all using (is_owner()) with chec
 
 drop policy if exists "Reseller sees own keys" on keys;
 create policy "Reseller sees own keys" on keys for select using (created_by = auth.uid());
-drop policy if exists "Admin sees own keys" on keys;
-create policy "Admin sees own keys" on keys for select using (is_admin() and created_by = auth.uid());
 
 drop policy if exists "Owner sees all device logs" on device_logs;
 create policy "Owner sees all device logs" on device_logs for all using (is_owner()) with check (is_owner());
@@ -280,25 +242,12 @@ drop policy if exists "Reseller sees own device logs" on device_logs;
 create policy "Reseller sees own device logs" on device_logs for select using (
   exists (select 1 from keys where keys.id = device_logs.key_id and keys.created_by = auth.uid())
 );
-drop policy if exists "Admin sees own device logs" on device_logs;
-create policy "Admin sees own device logs" on device_logs for select using (
-  is_admin() and exists (select 1 from keys where keys.id = device_logs.key_id and keys.created_by = auth.uid())
-);
 
 drop policy if exists "Owner sees all credit logs" on credit_logs;
 create policy "Owner sees all credit logs" on credit_logs for all using (is_owner()) with check (is_owner());
 
 drop policy if exists "Reseller sees own credit logs" on credit_logs;
 create policy "Reseller sees own credit logs" on credit_logs for select using (user_id = auth.uid());
-drop policy if exists "Admin sees logs for created resellers" on credit_logs;
-create policy "Admin sees logs for created resellers" on credit_logs for select using (
-  is_admin() and exists (
-    select 1 from profiles
-    where profiles.id = credit_logs.user_id
-      and profiles.role = 'reseller'
-      and profiles.created_by = auth.uid()
-  )
-);
 
 insert into duration_presets (name, days, credit_cost, is_active)
 select * from (values

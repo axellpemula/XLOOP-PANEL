@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
 
-export const metadata = { title: "Login | Open Panel" };
+export const metadata = { title: "Login — XLOOP PANEL" };
 
 export default function LoginPage() {
   return (

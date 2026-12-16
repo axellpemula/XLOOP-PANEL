@@ -23,7 +23,7 @@ interface EmptyStateProps {
 export function EmptyState({ message, hint, icon, steps, actionLabel, onAction, className }: EmptyStateProps) {
   return (
     <div className={cn("flex flex-col items-center justify-center gap-3 px-4 py-12 text-center", className)}>
-      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/20 bg-accent-soft text-accent shadow-[0_0_28px_rgba(184,216,116,0.16)]">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/20 bg-accent-soft text-accent shadow-[0_0_28px_rgba(139,147,255,0.16)]">
         {icon ?? <InfoIcon size={20} strokeWidth={1.5} />}
       </span>
       <div className="flex flex-col gap-1">

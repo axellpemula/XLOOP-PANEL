@@ -23,7 +23,6 @@ const ACTION_OPTIONS = [
 export function CreditLogView({ role }: { role: Role }) {
   const { toast } = useToast();
   const isOwner = role === "owner";
-  const isAdmin = role === "admin";
 
   const [rows, setRows] = useState<CreditLog[]>([]);
   const [total, setTotal] = useState(0);
@@ -84,7 +83,7 @@ export function CreditLogView({ role }: { role: Role }) {
     async function loadResellers() {
       try {
         const { data } = await apiFetch<{ data: Profile[] }>("/api/resellers");
-        setResellers(data.filter((profile) => profile.role === "reseller"));
+        setResellers(data);
       } catch {
         setResellers([]);
       }
@@ -130,7 +129,7 @@ export function CreditLogView({ role }: { role: Role }) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `open-panel-credit-log-${Date.now()}.csv`;
+      link.download = `xloop-credit-log-${Date.now()}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -154,7 +153,7 @@ export function CreditLogView({ role }: { role: Role }) {
     <div>
       <PageHeader
         title="Credit Log"
-        description={isOwner ? "Semua transaksi credit reseller." : isAdmin ? "Log credit reseller yang kamu buat." : "Riwayat credit kamu."}
+        description={isOwner ? "Semua transaksi credit reseller." : "Riwayat credit kamu."}
         action={
           <Button onClick={exportCsv} loading={exporting} icon={<DownloadIcon size={16} strokeWidth={1.5} />}>
             Export CSV
@@ -215,7 +214,7 @@ export function CreditLogView({ role }: { role: Role }) {
             <thead>
               <tr>
                 <th>Tanggal</th>
-                {(isOwner || isAdmin) && <th>Reseller</th>}
+                {isOwner && <th>Reseller</th>}
                 <th>Aksi</th>
                 <th>Jumlah</th>
                 <th>Saldo setelah</th>
@@ -225,7 +224,7 @@ export function CreditLogView({ role }: { role: Role }) {
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={isOwner || isAdmin ? 6 : 5}>
+                  <td colSpan={isOwner ? 6 : 5}>
                     <div className="flex flex-col gap-2 py-4">
                       {Array.from({ length: 6 }).map((_, index) => (
                         <Skeleton key={index} className="h-6 w-full" />
@@ -237,7 +236,7 @@ export function CreditLogView({ role }: { role: Role }) {
 
               {!loading && rows.length === 0 && (
                 <tr>
-                  <td colSpan={isOwner || isAdmin ? 6 : 5}>
+                  <td colSpan={isOwner ? 6 : 5}>
                     <EmptyState
                       message={action || from || to || resellerId ? "Tidak ada transaksi yang cocok" : "Belum ada transaksi credit"}
                       hint={
@@ -255,7 +254,7 @@ export function CreditLogView({ role }: { role: Role }) {
                 rows.map((log) => (
                   <tr key={log.id}>
                     <td className="text-muted">{formatDateTime(log.created_at)}</td>
-                    {(isOwner || isAdmin) && <td className="text-text">{log.user?.username ?? "-"}</td>}
+                    {isOwner && <td className="text-text">{log.user?.username ?? "-"}</td>}
                     <td className="text-text">{log.action === "topup" ? "Topup" : "Generate"}</td>
                     <td className={`tabular ${log.amount < 0 ? "text-banned" : "text-active"}`}>
                       {log.amount > 0 ? "+" : ""}

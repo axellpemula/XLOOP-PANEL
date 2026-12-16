@@ -3,7 +3,7 @@ import { DurationManager } from "@/components/dashboard/DurationManager";
 import { getSessionUser } from "@/lib/supabase/session";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Duration Setting | Open Panel" };
+export const metadata = { title: "Duration Setting — XLOOP PANEL" };
 
 export default async function DurationsPage() {
   const user = await getSessionUser();

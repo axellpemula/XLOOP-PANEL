@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     let query = admin.from("keys").select(KEY_SELECT, { count: "exact" });
 
     // Reseller hanya boleh melihat key miliknya — dipaksa di server.
-    if (user.role !== "owner") query = query.eq("created_by", user.id);
+    if (user.role === "reseller") query = query.eq("created_by", user.id);
     if (params.search) query = query.ilike("key_value", `%${params.search.toUpperCase()}%`);
     if (params.tool) query = query.eq("tool_type_id", params.tool);
     if (params.version) query = query.eq("tool_version_id", params.version);

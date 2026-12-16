@@ -1,4 +1,4 @@
-export type Role = "owner" | "admin" | "reseller";
+export type Role = "owner" | "reseller";
 export type KeyStatus = "active" | "expired" | "banned";
 export type CreditAction = "topup" | "generate";
 
@@ -11,7 +11,6 @@ export interface Profile {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-  created_by?: string | null;
 }
 
 export interface ToolType {

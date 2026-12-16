@@ -30,12 +30,12 @@ export function RoleBadge({ role, className }: { role: Role; className?: string 
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-label",
-        role === "owner" ? "border-accent/25 bg-accent-soft text-accent" : role === "admin" ? "border-active/25 bg-active-soft text-active" : "border-glass-border text-muted",
+        role === "owner" ? "border-accent/25 bg-accent-soft text-accent" : "border-glass-border text-muted",
         className
       )}
     >
-      <span className={cn("h-1.5 w-1.5 rounded-full", role === "owner" ? "bg-accent" : role === "admin" ? "bg-active" : "bg-muted")} aria-hidden />
-      {role === "owner" ? "Owner" : role === "admin" ? "Admin" : "Reseller"}
+      <span className={cn("h-1.5 w-1.5 rounded-full", role === "owner" ? "bg-accent" : "bg-muted")} aria-hidden />
+      {role === "owner" ? "Owner" : "Reseller"}
     </span>
   );
 }

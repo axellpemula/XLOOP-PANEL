@@ -1,51 +1,65 @@
 import { cn } from "@/lib/utils/cn";
 
-const PANEL_MARK = (
-  <g fill="none" stroke="#f3efe7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22.2 6.8h-11a3.4 3.4 0 0 0-3.4 3.4v11.6a3.4 3.4 0 0 0 3.4 3.4h11" />
-    <circle cx="11.8" cy="12.1" r=".7" fill="#f3efe7" stroke="none" />
-    <path d="M14.2 12.1h5.9M14.2 16h5.9M14.2 19.9h5.9" />
-    <circle cx="11.8" cy="16" r=".7" fill="#f3efe7" stroke="none" />
-    <circle cx="11.8" cy="19.9" r=".7" fill="#f3efe7" stroke="none" />
-  </g>
+/**
+ * Brand mark XLOOP.
+ *
+ * Bentuknya "X" yang dibangun dari dua loop cermin — dibaca sebagai huruf X,
+ * tapi lengkungnya memberi isyarat "loop". Satu warna (currentColor),
+ * tetap terbaca sampai 16px.
+ */
+const MARK_PATHS = (
+  <>
+    <path d="M5.8 6.2c0 3.1 6.2 3.1 6.2 6.2s-6.2 3.1-6.2 6.2" />
+    <path d="M18.2 6.2c0 3.1-6.2 3.1-6.2 6.2s6.2 3.1 6.2 6.2" />
+  </>
 );
 
-export interface OpenPanelMarkProps {
+export interface XloopMarkProps {
   size?: number;
   className?: string;
+  strokeWidth?: number;
   title?: string;
 }
 
-/** Open frame and three controls form a compact mark that holds at favicon size. */
-export function OpenPanelMark({ size = 20, className, title }: OpenPanelMarkProps) {
+/** Mark saja (satu warna, ikut currentColor). */
+export function XloopMark({ size = 20, className, strokeWidth = 2.1, title }: XloopMarkProps) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
       role={title ? "img" : undefined}
-      aria-label={title}
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
       {title ? <title>{title}</title> : null}
-      {PANEL_MARK}
-      <path d="M24.5 11.3v9.4" stroke="#b8db72" strokeWidth="2.8" strokeLinecap="round" />
+      {MARK_PATHS}
     </svg>
   );
 }
 
-export function OpenPanelTile({
+/**
+ * Tile: mark di atas bidang aksen. Dipakai untuk favicon, avatar brand,
+ * dan logo di sidebar. Warna bisa ditimpa lewat props.
+ */
+export function XloopTile({
   size = 32,
   className,
   radius = 9,
-  background = "#17191c",
+  background = "var(--accent)",
+  foreground = "var(--accent-ink)",
 }: {
   size?: number;
   className?: string;
   radius?: number;
   background?: string;
+  foreground?: string;
 }) {
   return (
     <svg
@@ -54,17 +68,26 @@ export function OpenPanelTile({
       viewBox="0 0 32 32"
       className={className}
       role="img"
-      aria-label="Open Panel"
+      aria-label="XLOOP"
       focusable="false"
     >
       <rect width="32" height="32" rx={radius} fill={background} />
-      {PANEL_MARK}
-      <path d="M24.5 11.3v9.4" stroke="#b8db72" strokeWidth="2.8" strokeLinecap="round" />
+      <g
+        transform="translate(4 4)"
+        fill="none"
+        stroke={foreground}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {MARK_PATHS}
+      </g>
     </svg>
   );
 }
 
-export function OpenPanelLogo({
+/** Logo lengkap: tile + wordmark. */
+export function XloopLogo({
   size = 28,
   wordmark = true,
   className,
@@ -77,8 +100,10 @@ export function OpenPanelLogo({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
-      <OpenPanelTile size={size} />
-      {wordmark && <span className={cn("text-body font-semibold tracking-wide text-text", labelClassName)}>Open Panel</span>}
+      <XloopTile size={size} />
+      {wordmark && (
+        <span className={cn("text-body font-semibold tracking-wide text-text", labelClassName)}>XLOOP</span>
+      )}
     </span>
   );
 }

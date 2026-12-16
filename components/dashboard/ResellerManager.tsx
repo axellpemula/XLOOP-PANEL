@@ -9,23 +9,21 @@ import { FieldWrap, Input } from "@/components/ui/Field";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SimpleBadge } from "@/components/ui/Badge";
-import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { useToast } from "@/components/ui/Toast";
 import { apiFetch } from "@/lib/api/client";
 import { formatDateTime, formatNumber } from "@/lib/utils/format";
-import type { CreditLog, Profile, Role } from "@/lib/utils/types";
+import type { CreditLog, Profile } from "@/lib/utils/types";
 
 type Reseller = Profile & { key_count?: number };
 
-export function ResellerManager({ role }: { role: Role }) {
+export function ResellerManager() {
   const { toast } = useToast();
-  const isOwner = role === "owner";
   const [rows, setRows] = useState<Reseller[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [createOpen, setCreateOpen] = useState(false);
-  const [createForm, setCreateForm] = useState({ username: "", email: "", password: "", credit: "0", role: "reseller" as "admin" | "reseller" });
+  const [createForm, setCreateForm] = useState({ username: "", email: "", password: "", credit: "0" });
   const [createError, setCreateError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -66,7 +64,6 @@ export function ResellerManager({ role }: { role: Role }) {
 
   function openCreate() {
     setCreateError(null);
-    setCreateForm((prev) => ({ ...prev, role: "reseller" }));
     setCreateOpen(true);
   }
 
@@ -81,12 +78,11 @@ export function ResellerManager({ role }: { role: Role }) {
           email: createForm.email.trim(),
           password: createForm.password,
           credit: Number(createForm.credit) || 0,
-          role: createForm.role,
         }),
       });
-      toast(createForm.role === "admin" && isOwner ? "User Admin dibuat." : "Reseller dibuat.", "success");
+      toast("Reseller dibuat.", "success");
       setCreateOpen(false);
-      setCreateForm({ username: "", email: "", password: "", credit: "0", role: "reseller" });
+      setCreateForm({ username: "", email: "", password: "", credit: "0" });
       await load();
     } catch (error) {
       setCreateError(error instanceof Error ? error.message : "Gagal membuat reseller.");
@@ -209,11 +205,11 @@ export function ResellerManager({ role }: { role: Role }) {
   return (
     <div>
       <PageHeader
-        title={isOwner ? "User" : "Reseller"}
-        description={isOwner ? "Buat akun dengan role Admin atau Reseller." : "Kelola Reseller yang kamu buat."}
+        title="Reseller"
+        description="Kelola akun reseller, credit, dan akses login."
         action={
           <Button variant="primary" onClick={openCreate} icon={<PlusIcon size={16} strokeWidth={1.5} />}>
-            {isOwner ? "Tambah User" : "Tambah Reseller"}
+            Tambah Reseller
           </Button>
         }
       />
@@ -223,7 +219,6 @@ export function ResellerManager({ role }: { role: Role }) {
           <table className="data-table">
             <thead>
               <tr>
-                {isOwner && <th>Role</th>}
                 <th>Username</th>
                 <th>Email</th>
                 <th>Sisa credit</th>
@@ -235,7 +230,7 @@ export function ResellerManager({ role }: { role: Role }) {
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={isOwner ? 7 : 6}>
+                  <td colSpan={6}>
                     <div className="flex flex-col gap-2 py-4">
                       {Array.from({ length: 3 }).map((_, index) => (
                         <Skeleton key={index} className="h-6 w-full" />
@@ -247,13 +242,13 @@ export function ResellerManager({ role }: { role: Role }) {
 
               {!loading && rows.length === 0 && (
                 <tr>
-                  <td colSpan={isOwner ? 7 : 6}>
+                  <td colSpan={6}>
                     <EmptyState
-                      message={isOwner ? "Belum ada user" : "Belum ada reseller"}
-                      hint={isOwner ? "Buat akun dengan role Admin atau Reseller." : "Buat akun Reseller. Pengaturan credit tetap dilakukan Owner."}
+                      message="Belum ada reseller"
+                      hint="Reseller bisa generate key sendiri memakai saldo credit yang kamu atur."
                       icon={<UsersIcon size={20} strokeWidth={1.5} />}
-                      steps={isOwner ? ["Buat User", "Atur role", "Kelola akun"] : ["Buat akun", "Owner isi credit", "Reseller generate key"]}
-                      actionLabel={isOwner ? "Tambah User" : "Tambah Reseller"}
+                      steps={["Buat akun", "Isi credit awal", "Reseller generate key"]}
+                      actionLabel="Tambah Reseller"
                       onAction={openCreate}
                     />
                   </td>
@@ -263,7 +258,6 @@ export function ResellerManager({ role }: { role: Role }) {
               {!loading &&
                 rows.map((reseller) => (
                   <tr key={reseller.id}>
-                    {isOwner && <td className="text-text">{reseller.role === "admin" ? "Admin" : "Reseller"}</td>}
                     <td className="text-text">{reseller.username}</td>
                     <td className="text-muted">{reseller.email}</td>
                     <td className="tabular text-text">{formatNumber(reseller.credit)}</td>
@@ -284,23 +278,21 @@ export function ResellerManager({ role }: { role: Role }) {
                     </td>
                     <td>
                       <div className="flex items-center justify-end gap-1">
-                        <Button size="sm" onClick={() => openDetail(reseller)} aria-label={`Detail ${reseller.role === "admin" ? "Admin" : "Reseller"} ${reseller.username}`} title="Detail">
+                        <Button size="sm" onClick={() => openDetail(reseller)} aria-label={`Detail reseller ${reseller.username}`} title="Detail">
                           <EyeIcon size={16} strokeWidth={1.5} />
                         </Button>
-                        {isOwner && reseller.role === "reseller" && (
-                          <Button
-                            size="sm"
-                            onClick={() => {
-                              setTopupTarget(reseller);
-                              setTopupError(null);
-                              setTopupForm({ amount: "10", note: "" });
-                            }}
-                            aria-label={`Topup credit ${reseller.username}`}
-                            title="Topup"
-                          >
-                            <WalletIcon size={16} strokeWidth={1.5} />
-                          </Button>
-                        )}
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            setTopupTarget(reseller);
+                            setTopupError(null);
+                            setTopupForm({ amount: "10", note: "" });
+                          }}
+                          aria-label={`Topup credit ${reseller.username}`}
+                          title="Topup"
+                        >
+                          <WalletIcon size={16} strokeWidth={1.5} />
+                        </Button>
                         <Button
                           size="sm"
                           onClick={() => {
@@ -316,8 +308,8 @@ export function ResellerManager({ role }: { role: Role }) {
                         <Button
                           size="sm"
                           onClick={() => setDeleteTarget(reseller)}
-                          aria-label={`Hapus akun ${reseller.username}`}
-                          title="Hapus akun"
+                          aria-label={`Hapus reseller ${reseller.username}`}
+                          title="Hapus"
                         >
                           <TrashIcon size={16} strokeWidth={1.5} />
                         </Button>
@@ -340,7 +332,7 @@ export function ResellerManager({ role }: { role: Role }) {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title={isOwner ? "Tambah User" : "Tambah Reseller"}
+        title="Tambah Reseller"
         description="Akun langsung aktif, tanpa verifikasi email."
         busy={creating}
         onSubmit={createReseller}
@@ -356,21 +348,9 @@ export function ResellerManager({ role }: { role: Role }) {
         }
       >
         <div className="flex flex-col gap-3">
-          {isOwner && (
-            <FieldWrap label="Role" htmlFor="user-role">
-              <Select
-                id="user-role"
-                value={createForm.role}
-                onChange={(value) => setCreateForm((prev) => ({ ...prev, role: value as "admin" | "reseller" }))}
-                options={[
-                  { value: "admin", label: "Admin" },
-                  { value: "reseller", label: "Reseller" },
-                ]}
-                ariaLabel="Role user"
-              />
-            </FieldWrap>
-          )}
-          {/* Form ini membuat akun orang lain; cegah autofill kredensial Owner. */}
+          {/* autoComplete dimatikan/diarahkan ke kredensial baru: form ini
+              membuat akun ORANG LAIN, jadi browser jangan mengisi otomatis
+              email/password milik Owner yang sedang login. */}
           <FieldWrap label="Username" htmlFor="reseller-username">
             <Input
               id="reseller-username"
@@ -389,7 +369,7 @@ export function ResellerManager({ role }: { role: Role }) {
               type="email"
               autoComplete="off"
               value={createForm.email}
-              placeholder="reseller01@example.com"
+              placeholder="reseller01@xloop.dev"
               onChange={(event) => setCreateForm((prev) => ({ ...prev, email: event.target.value }))}
             />
           </FieldWrap>
@@ -406,18 +386,16 @@ export function ResellerManager({ role }: { role: Role }) {
             />
           </FieldWrap>
 
-          {isOwner && createForm.role === "reseller" && (
-            <FieldWrap label="Credit awal" htmlFor="reseller-credit">
-              <Input
-                id="reseller-credit"
-                type="number"
-                min={0}
-                value={createForm.credit}
-                onChange={(event) => setCreateForm((prev) => ({ ...prev, credit: event.target.value }))}
-                className="tabular"
-              />
-            </FieldWrap>
-          )}
+          <FieldWrap label="Credit awal" htmlFor="reseller-credit">
+            <Input
+              id="reseller-credit"
+              type="number"
+              min={0}
+              value={createForm.credit}
+              onChange={(event) => setCreateForm((prev) => ({ ...prev, credit: event.target.value }))}
+              className="tabular"
+            />
+          </FieldWrap>
 
           {createError && (
             <p className="text-label text-banned" role="alert">
@@ -523,13 +501,12 @@ export function ResellerManager({ role }: { role: Role }) {
       <Modal
         open={detailTarget !== null}
         onClose={() => setDetailTarget(null)}
-        title={detailTarget?.role === "admin" ? "Detail Admin" : "Detail Reseller"}
+        title="Detail Reseller"
         description={detailTarget?.username}
         footer={
           <>
             <Button onClick={() => setDetailTarget(null)}>Tutup</Button>
-{isOwner && detailTarget?.role === "reseller" && (
-              <Button
+            <Button
               variant="primary"
               onClick={() => {
                 if (detailTarget) {
@@ -544,8 +521,7 @@ export function ResellerManager({ role }: { role: Role }) {
               icon={<WalletIcon size={16} strokeWidth={1.5} />}
             >
               Topup Credit
-              </Button>
-            )}
+            </Button>
           </>
         }
       >
@@ -633,8 +609,8 @@ export function ResellerManager({ role }: { role: Role }) {
 
       <ConfirmDialog
         open={deleteTarget !== null}
-        title={deleteTarget?.role === "admin" ? "Hapus Admin?" : "Hapus Reseller?"}
-        message={`Akun ${deleteTarget?.username ?? ""} akan dihapus permanen. Pastikan tidak ada key atau akun yang masih dikelola.`}
+        title="Hapus reseller?"
+        message={`Akun ${deleteTarget?.username ?? ""} akan dihapus permanen. Pastikan tidak ada key tersisa.`}
         confirmLabel="Hapus"
         destructive
         loading={deleting}
