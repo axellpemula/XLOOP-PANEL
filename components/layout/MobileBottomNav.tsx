@@ -25,8 +25,8 @@ export function MobileBottomNav({ role, onOpenMenu }: { role: Role; onOpenMenu: 
     { href: "/keys", label: "Key", icon: KeyIcon },
   ];
   const right: BottomItem[] =
-    role === "owner"
-      ? [{ href: "/resellers", label: "Reseller", icon: UsersIcon }]
+    role === "owner" || role === "admin"
+      ? [{ href: "/resellers", label: role === "owner" ? "User" : "Reseller", icon: UsersIcon }]
       : [{ href: "/credits", label: "Credit", icon: ScrollTextIcon }];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -62,7 +62,7 @@ export function MobileBottomNav({ role, onOpenMenu }: { role: Role; onOpenMenu: 
       >
         <span
           className={cn(
-            "primary-surface -mt-6 flex h-11 w-11 items-center justify-center rounded-2xl text-[var(--accent-ink)] ring-4 ring-[rgba(20,19,17,0.65)] transition-transform duration-150 active:scale-95",
+            "primary-surface -mt-6 flex h-11 w-11 items-center justify-center rounded-2xl text-[var(--accent-ink)] ring-4 ring-[rgba(20,22,18,0.65)] transition-transform duration-150 active:scale-95",
             isActive("/generate") && "scale-105"
           )}
         >

@@ -61,6 +61,15 @@ export async function requireOwner(options?: { allowInactive?: boolean }): Promi
   return ctx;
 }
 
+/** Akses khusus pengelolaan reseller: Owner semua data, Admin hanya data buatannya. */
+export async function requireResellerManager(options?: { allowInactive?: boolean }): Promise<AuthContext> {
+  const ctx = await requireUser(options);
+  if (ctx.user.role !== "owner" && ctx.user.role !== "admin") {
+    throw new ApiError("Hanya Owner atau Admin yang bisa akses ini.", 403);
+  }
+  return ctx;
+}
+
 export function handleApiError(error: unknown) {
   if (error instanceof ApiError) {
     return { message: error.message, status: error.status };

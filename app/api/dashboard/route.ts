@@ -16,9 +16,16 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const { user, admin } = await requireUser();
-    const isReseller = user.role === "reseller";
+    const isReseller = user.role !== "owner";
+    const isAdmin = user.role === "admin";
     const scope = <T extends { eq: Function }>(query: T): T =>
       isReseller ? (query.eq("created_by", user.id) as T) : query;
+    let managedProfiles: Profile[] = [];
+    if (isAdmin) {
+      const { data, error } = await admin.from("profiles").select("*").eq("role", "reseller").eq("created_by", user.id);
+      if (error) throw new Error(error.message);
+      managedProfiles = (data ?? []) as Profile[];
+    }
 
     const todayISO = startOfTodayISO();
     const weekISO = startOfDaysAgoISO(6);
@@ -55,9 +62,11 @@ export async function GET() {
       scope(keysBase().gte("created_at", todayISO)),
       scope(keysBase().gte("created_at", weekISO)),
       chartRowsPromise,
-      isReseller
-        ? Promise.resolve({ count: 0 })
-        : admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "reseller").eq("is_active", true),
+      isAdmin
+        ? Promise.resolve({ count: managedProfiles.filter((profile) => profile.is_active).length })
+        : isReseller
+          ? Promise.resolve({ count: 0 })
+          : admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "reseller").eq("is_active", true),
     ]);
 
     const perDay = new Map<string, number>();
@@ -71,7 +80,7 @@ export async function GET() {
       keys_active: active.count ?? 0,
       keys_expired: expired.count ?? 0,
       keys_banned: banned.count ?? 0,
-      active_resellers: isReseller ? 0 : resellers.count ?? 0,
+      active_resellers: user.role === "reseller" ? 0 : resellers.count ?? 0,
       keys_today: today.count ?? 0,
       keys_week: week.count ?? 0,
       credit: user.credit,
@@ -83,11 +92,16 @@ export async function GET() {
     };
 
     let topResellers: TopReseller[] = [];
-    if (!isReseller) {
-      const [{ data: profiles }, { data: keyRows }] = await Promise.all([
-        admin.from("profiles").select("*").eq("role", "reseller"),
-        admin.from("keys").select("created_by"),
-      ]);
+    if (user.role !== "reseller") {
+      const profilesPromise = isAdmin
+        ? Promise.resolve({ data: managedProfiles })
+        : admin.from("profiles").select("*").eq("role", "reseller");
+      const profilesResult = await profilesPromise;
+      const profiles = profilesResult.data;
+      const profileIds = ((profiles ?? []) as Profile[]).map((profile) => profile.id);
+      const { data: keyRows } = profileIds.length
+        ? await admin.from("keys").select("created_by").in("created_by", profileIds)
+        : { data: [] as { created_by: string }[] };
 
       const counts = new Map<string, number>();
       for (const row of (keyRows ?? []) as { created_by: string }[]) {
@@ -111,7 +125,12 @@ export async function GET() {
       .select("*, user:profiles!credit_logs_user_id_fkey(id,username)")
       .order("created_at", { ascending: false })
       .limit(10);
-    if (isReseller) logsQuery = logsQuery.eq("user_id", user.id);
+    if (user.role === "reseller") logsQuery = logsQuery.eq("user_id", user.id);
+    if (isAdmin) {
+      const managedIds = managedProfiles.map((profile) => profile.id);
+      if (managedIds.length > 0) logsQuery = logsQuery.in("user_id", managedIds);
+      else logsQuery = logsQuery.limit(0);
+    }
 
     let keysQuery = admin
       .from("keys")

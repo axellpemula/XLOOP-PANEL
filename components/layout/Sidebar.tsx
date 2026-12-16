@@ -8,7 +8,7 @@ import { menuGroups } from "./menu";
 import { RoleBadge } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { XloopTile } from "@/components/icons/brand";
+import { OpenPanelTile } from "@/components/icons/brand";
 import { cn } from "@/lib/utils/cn";
 import type { SessionUser } from "@/lib/utils/types";
 
@@ -36,12 +36,12 @@ export function SidebarContent({ user, collapsed, onToggle, onNavigate, variant 
       >
         <Link
           href="/dashboard"
-          aria-label="XLOOP — ke Dashboard"
+          aria-label="Open Panel, ke Dashboard"
           onClick={onNavigate}
           className={cn("flex min-w-0 items-center gap-2 rounded-lg px-1", collapsed && "justify-center")}
         >
-          <XloopTile size={26} className="shrink-0 drop-shadow-[0_4px_14px_rgba(139,147,255,0.45)]" />
-          {!collapsed && <span className="truncate text-body font-semibold tracking-wide text-text">XLOOP</span>}
+          <OpenPanelTile size={26} className="shrink-0 drop-shadow-[0_4px_14px_rgba(184,216,116,0.28)]" />
+          {!collapsed && <span className="truncate text-body font-semibold tracking-wide text-text">Open Panel</span>}
         </Link>
         {!collapsed && variant === "desktop" && (
           <button
@@ -103,7 +103,7 @@ export function SidebarContent({ user, collapsed, onToggle, onNavigate, variant 
                     {isActive && (
                       <motion.span
                         layoutId={variant === "drawer" ? "sidebar-pill-drawer" : "sidebar-pill"}
-                        className="absolute inset-0 -z-10 rounded-lg bg-[linear-gradient(90deg,rgba(139,147,255,0.17),rgba(139,147,255,0.07))] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] ring-1 ring-inset ring-accent/20"
+                        className="absolute inset-0 -z-10 rounded-lg bg-[linear-gradient(90deg,rgba(184,216,116,0.17),rgba(184,216,116,0.07))] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] ring-1 ring-inset ring-accent/20"
                         transition={
                           reduce ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 }
                         }
@@ -113,7 +113,7 @@ export function SidebarContent({ user, collapsed, onToggle, onNavigate, variant 
                       <motion.span
                         layoutId={variant === "drawer" ? "sidebar-bar-drawer" : "sidebar-bar"}
                         style={{ y: "-50%" }}
-                        className="absolute left-0 top-1/2 h-5 w-[3px] rounded-full bg-accent shadow-[0_0_10px_rgba(139,147,255,0.65)]"
+                        className="absolute left-0 top-1/2 h-5 w-[3px] rounded-full bg-accent shadow-[0_0_10px_rgba(184,216,116,0.65)]"
                         transition={
                           reduce ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 }
                         }
