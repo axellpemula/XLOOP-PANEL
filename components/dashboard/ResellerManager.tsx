@@ -333,7 +333,6 @@ export function ResellerManager({ role }: { role: Role }) {
       <div className="mt-3 flex justify-end">
         <Button size="sm" onClick={load} loading={loading} icon={<RefreshIcon size={16} strokeWidth={1.5} />} aria-label="Muat ulang"
           />
-        </Button>
       </div>
 
       {/* Tambah reseller */}
