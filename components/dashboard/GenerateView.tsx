@@ -429,14 +429,13 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
 
                 {isOwner && durationMode === "custom" ? (
                   <>
-                    <FieldWrap label="Custom durasi (hari)" htmlFor="gen-custom-days" hint="1–3650 hari.">
+                    <FieldWrap label="Custom durasi" htmlFor="gen-custom-days" hint="1–3650 hari.">
                       <NumberStepper id="gen-custom-days" label="custom durasi" value={customDays} onChange={setCustomDays} min={1} max={3650} />
                       <QuickChips values={[7, 30, 90, 365]} current={customDays} onPick={setCustomDays} label="custom durasi" />
                     </FieldWrap>
                     <FieldWrap
-                      label="Format Key"
+                      label="Format Key (Opsional)"
                       htmlFor="gen-custom-key"
-                      hint="Opsional; key dipakai persis dan harus unik. 6–128 karakter: huruf kapital, angka, atau -. Kosongkan untuk key acak; hindari key yang mudah ditebak."
                       error={customKeyError}
                     >
                       <Input
@@ -446,7 +445,7 @@ export function GenerateView({ role, credit }: { role: Role; credit: number }) {
                           setCustomKey(event.target.value.toUpperCase());
                           if (event.target.value.length > 0) setQuantity("1");
                         }}
-                        placeholder="OPEN-PANEL-01"
+                        placeholder=" "
                         maxLength={128}
                         autoComplete="off"
                         autoCapitalize="characters"

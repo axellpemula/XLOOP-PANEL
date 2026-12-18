@@ -19,7 +19,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     if (!tool) throw new ApiError("Tool tidak ditemukan.", 404);
 
     const payload = typeof body.secret_payload === "string" ? body.secret_payload : "";
-    if (payload.length > 8000) throw new ApiError("Payload terlalu panjang (maks 8000 karakter).", 400);
+    if (payload.length > 8000) throw new ApiError("Payload terlalu panjang. max 8000 karakter.", 400);
 
     const { error } = await admin
       .from("tool_secrets")

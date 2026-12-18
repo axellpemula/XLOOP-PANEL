@@ -28,7 +28,7 @@ const FEATURES = [
   {
     icon: WalletIcon,
     title: "Credit transparan",
-    description: "Setiap topup dan generate tercatat rapi untuk owner & reseller.",
+    description: "Setiap topup dan generate tercatat rapi untuk owner, admin & reseller.",
   },
 ];
 
@@ -158,7 +158,7 @@ export function LoginForm() {
           <OpenPanelTile size={40} className="mb-4 drop-shadow-[0_8px_24px_rgba(184,216,116,0.24)] lg:hidden" />
           <p className="text-label uppercase tracking-[0.18em] text-muted">Masuk panel</p>
           <h1 className="mt-1 text-title font-semibold text-text">Selamat datang kembali</h1>
-          <p className="mt-1 text-body text-muted">Gunakan akun Owner, Admin, atau Reseller untuk masuk.</p>
+          <p className="mt-1 text-body text-muted">Gunakan akun Owner, Admin, atau Reseller kalian untuk masuk.</p>
         </div>
 
         <form onSubmit={onSubmit} className="flex flex-col gap-4">

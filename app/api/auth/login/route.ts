@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[login]", error instanceof Error ? error.message : "unknown");
     return NextResponse.json(
-      { error: "Server belum dikonfigurasi. Cek environment Supabase." },
+      { error: "Server belum dikonfigurasi. Cek environment Database." },
       { status: 500 }
     );
   }

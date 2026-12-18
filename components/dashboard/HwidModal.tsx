@@ -106,7 +106,7 @@ export function HwidModal({ licenseKey, onClose, onChanged }: HwidModalProps) {
               disabled={devices.length === 0}
               icon={<ResetIcon size={16} strokeWidth={1.5} />}
             >
-              Reset Semua HWID
+              Reset Semua
             </Button>
           </>
         }
@@ -249,7 +249,7 @@ export function HwidModal({ licenseKey, onClose, onChanged }: HwidModalProps) {
         open={confirmAll}
         title="Reset semua HWID?"
         message="Semua slot device di key ini akan dikosongkan. Tool perlu validasi ulang dari awal."
-        confirmLabel="Reset semua"
+        confirmLabel="Reset"
         destructive
         loading={busy}
         onConfirm={resetAll}

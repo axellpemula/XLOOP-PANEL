@@ -50,10 +50,10 @@ export async function POST(request: Request) {
     }
     const customKey = typeof body.custom_key === "string" && body.custom_key.length > 0 ? body.custom_key : null;
     if (customKey && (user.role !== "owner" || body.duration_mode !== "custom")) {
-      throw new ApiError("Format Key khusus hanya tersedia untuk Owner dengan durasi Custom.", 403);
+      throw new ApiError("Format Key khusus hanya tersedia untuk Owner.", 403);
     }
     if (customKey && !KEY_REGEX.test(customKey)) {
-      throw new ApiError("Format Key harus 6–128 karakter: huruf kapital, angka, atau tanda hubung (-).", 400);
+      throw new ApiError("Format Key harus 6–128 karakter..", 400);
     }
     if (customKey && quantity !== 1) {
       throw new ApiError("Key yang ditentukan sendiri hanya bisa dibuat satu per generate.", 400);
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     if (!tool) throw new ApiError("Tool Type tidak ditemukan.", 404);
     if (!tool.is_active) throw new ApiError("Tool Type sedang nonaktif.", 400);
     if (!version || version.tool_type_id !== tool.id) {
-      throw new ApiError("Version tidak cocok dengan Tool Type.", 400);
+      throw new ApiError("Version tidak cocok dengan Tool.", 400);
     }
     if (!version.is_active) throw new ApiError("Version sedang nonaktif.", 400);
 

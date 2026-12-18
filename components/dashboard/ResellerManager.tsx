@@ -213,7 +213,7 @@ export function ResellerManager({ role }: { role: Role }) {
         description={isOwner ? "Buat akun dengan role Admin atau Reseller." : "Kelola Reseller yang kamu buat."}
         action={
           <Button variant="primary" onClick={openCreate} icon={<PlusIcon size={16} strokeWidth={1.5} />}>
-            {isOwner ? "Tambah User" : "Tambah Reseller"}
+            {isOwner ? "Tambah" : "Tambah"}
           </Button>
         }
       />
@@ -331,8 +331,8 @@ export function ResellerManager({ role }: { role: Role }) {
       </div>
 
       <div className="mt-3 flex justify-end">
-        <Button size="sm" onClick={load} loading={loading} icon={<RefreshIcon size={16} strokeWidth={1.5} />}>
-          Muat ulang
+        <Button size="sm" onClick={load} loading={loading} icon={<RefreshIcon size={16} strokeWidth={1.5} />} aria-label="Muat ulang"
+          />
         </Button>
       </div>
 

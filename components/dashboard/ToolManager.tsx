@@ -289,7 +289,7 @@ export function ToolManager({ publicKey }: { publicKey: string | null }) {
         description="Kelola tool, version, dan payload rahasia untuk validasi key."
         action={
           <Button variant="primary" onClick={openCreate} icon={<PlusIcon size={16} strokeWidth={1.5} />}>
-            Tambah Tool
+            Tambah
           </Button>
         }
       />

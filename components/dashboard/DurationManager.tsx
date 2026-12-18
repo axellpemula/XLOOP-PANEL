@@ -159,7 +159,7 @@ export function DurationManager() {
         description="Preset durasi yang bisa dipilih Reseller saat generate key."
         action={
           <Button variant="primary" onClick={openCreate} icon={<PlusIcon size={16} strokeWidth={1.5} />}>
-            Tambah Durasi
+            Tambah
           </Button>
         }
       />
